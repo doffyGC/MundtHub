@@ -1,0 +1,24 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      # Dono das tabelas: só as migrations conectam com ele.
+      POSTGRES_USER: mundthub_owner
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mundthub_owner}
+      POSTGRES_DB: mundthub
+      # Consumidos por infra/postgres/initdb/01-roles.sh
+      MUNDTHUB_APP_PASSWORD: ${MUNDTHUB_APP_PASSWORD:-mundthub_app}
+      MUNDTHUB_SYSTEM_PASSWORD: ${MUNDTHUB_SYSTEM_PASSWORD:-mundthub_system}
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mundthub_owner -d mundthub"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:
